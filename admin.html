@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Painel Administrativo - AcerteAqui
+    </title>
+
+    <!-- GOOGLE FONTS -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- CSS -->
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <!-- =====================================================
+         TOP NAV
+    ====================================================== -->
+
+    <nav class="top-nav">
+
+        <div class="top-nav-container">
+
+            <a
+                href="index.html"
+                class="back-link"
+            >
+                ← Voltar para a vitrine
+            </a>
+
+            <div class="security-badge">
+                Painel Administrativo
+            </div>
+
+        </div>
+
+    </nav>
+
+    <!-- =====================================================
+         MAIN
+    ====================================================== -->
+
+    <main
+        class="container"
+        style="max-width: 1300px;"
+    >
+
+        <!-- HEADER -->
+
+        <div
+            style="
+                margin-bottom: 2.5rem;
+            "
+        >
+
+            <span class="section-mini-title">
+                GERENCIAMENTO
+            </span>
+
+            <h1
+                style="
+                    font-size: 2.5rem;
+                    color: var(--aa-primary-dark);
+                    margin-top: 1rem;
+                    margin-bottom: 1rem;
+                "
+            >
+                Painel de Promoções
+            </h1>
+
+            <p
+                style="
+                    color: var(--aa-text-light);
+                    max-width: 700px;
+                    line-height: 1.7;
+                "
+            >
+
+                Gerencie os benefícios exibidos
+                para usuários do AcerteAqui.
+
+            </p>
+
+        </div>
+
+        <!-- TABS -->
+
+        <div class="admin-tabs">
+
+            <button
+                class="tab-btn active"
+                onclick="switchTab('cadastro')"
+            >
+                Nova Promoção
+            </button>
+
+            <button
+                class="tab-btn"
+                onclick="switchTab('gerenciamento')"
+            >
+                Promoções Ativas
+            </button>
+
+        </div>
+
+        <!-- =====================================================
+             ABA CADASTRO
+        ====================================================== -->
+
+        <div
+            id="tab-cadastro"
+            class="tab-content active"
+        >
+
+            <div
+                style="
+                    display:grid;
+                    grid-template-columns:
+                        1.1fr 0.9fr;
+                    gap:2rem;
+                    align-items:start;
+                "
+                class="admin-responsive-grid"
+            >
+
+                <!-- FORM -->
+
+                <div class="admin-card">
+
+                    <form
+                        id="form-promocao"
+                        enctype="multipart/form-data"
+                    >
+
+                        <!-- TÍTULO -->
+
+                        <div class="form-group">
+
+                            <label for="titulo">
+                                Título da promoção
+                            </label>
+
+                            <input
+                                type="text"
+                                id="titulo"
+                                name="titulo"
+                                maxlength="45"
+                                required
+                                placeholder="Ex: 25% OFF na assinatura premium"
+                            >
+
+                            <div class="char-counter">
+                                <span id="count-titulo">
+                                    0
+                                </span>/45
+                            </div>
+
+                        </div>
+
+                        <!-- DESCRIÇÃO -->
+
+                        <div class="form-group">
+
+                            <label for="descricao">
+                                Descrição curta
+                            </label>
+
+                            <textarea
+                                id="descricao"
+                                name="descricao"
+                                rows="4"
+                                maxlength="110"
+                                required
+                                placeholder="Descreva brevemente o benefício..."
+                            ></textarea>
+
+                            <div class="char-counter">
+                                <span id="count-descricao">
+                                    0
+                                </span>/110
+                            </div>
+
+                        </div>
+
+                        <!-- LINK -->
+
+                        <div class="form-group">
+
+                            <label for="link_destino">
+                                Link oficial da promoção
+                            </label>
+
+                            <input
+                                type="url"
+                                id="link_destino"
+                                name="link_destino"
+                                required
+                                placeholder="https://parceiro.com.br"
+                            >
+
+                        </div>
+
+                        <!-- IMAGEM -->
+
+                        <div class="form-group">
+
+                            <label for="imagem">
+                                Imagem da campanha
+                            </label>
+
+                            <input
+                                type="file"
+                                id="imagem"
+                                name="imagem"
+                                accept="image/*"
+                                required
+                            >
+
+                        </div>
+
+                        <!-- STATUS -->
+
+                        <div class="form-group">
+
+                            <label for="ativa">
+                                Status
+                            </label>
+
+                            <select
+                                id="ativa"
+                                name="ativa"
+                            >
+
+                                <option value="true">
+                                    Ativa
+                                </option>
+
+                                <option value="false">
+                                    Pausada
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- BUTTON -->
+
+                        <button
+                            type="submit"
+                            class="btn-submit"
+                        >
+
+                            Publicar promoção
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <!-- PREVIEW -->
+
+                <div
+                    class="preview-column"
+                    style="
+                        position:sticky;
+                        top:120px;
+                    "
+                >
+
+                    <div
+                        style="
+                            margin-bottom:1rem;
+                            color:var(--aa-text-light);
+                            font-size:0.85rem;
+                            font-weight:600;
+                            letter-spacing:1px;
+                        "
+                    >
+                        PREVIEW EM TEMPO REAL
+                    </div>
+
+                    <div class="promo-container">
+
+                        <div class="promo-card-link">
+
+                            <div class="promo-image-wrapper">
+
+                                <div class="promo-gradient"></div>
+
+                                <span class="promo-badge">
+                                    Parceiro Oficial
+                                </span>
+
+                                <img
+                                    id="preview-img"
+                                    src="https://images.unsplash.com/photo-1557200134-90327ee9fafa?q=80&w=600&auto=format&fit=crop"
+                                    class="promo-imagem"
+                                >
+
+                            </div>
+
+                            <div class="promo-info-bloco">
+
+                                <h3
+                                    id="preview-titulo"
+                                    class="promo-titulo-interno"
+                                >
+
+                                    Título da promoção
+
+                                </h3>
+
+                                <p
+                                    id="preview-descricao"
+                                    class="promo-descricao-interna"
+                                >
+
+                                    A descrição da promoção
+                                    aparecerá aqui automaticamente.
+
+                                </p>
+
+                                <div class="promo-cta-indicator">
+
+                                    <span>
+                                        Resgatar benefício
+                                    </span>
+
+                                    <span class="arrow">
+                                        →
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- =====================================================
+             ABA GERENCIAMENTO
+        ====================================================== -->
+
+        <div
+            id="tab-gerenciamento"
+            class="tab-content"
+        >
+
+            <div class="admin-card">
+
+                <div
+                    style="
+                        display:flex;
+                        justify-content:space-between;
+                        align-items:center;
+                        margin-bottom:1.5rem;
+                    "
+                >
+
+                    <h3
+                        style="
+                            color:var(--aa-primary-dark);
+                            font-size:1.3rem;
+                        "
+                    >
+                        Promoções cadastradas
+                    </h3>
+
+                </div>
+
+                <div style="overflow-x:auto;">
+
+                    <table class="admin-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Imagem</th>
+
+                                <th>Título</th>
+
+                                <th>Status</th>
+
+                                <th>Ações</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="lista-promocoes-corpo">
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- =====================================================
+         SCRIPT
+    ====================================================== -->
+
+    <script>
+
+        const API_BASE =
+            'http://localhost:3000/api/promocoes';
+
+        const IMAGE_FALLBACK =
+            'https://images.unsplash.com/photo-1557200134-90327ee9fafa?q=80&w=600&auto=format&fit=crop';
+
+        /* =====================================================
+           TABS
+        ====================================================== */
+
+        function switchTab(tabName) {
+
+            document
+                .querySelectorAll('.tab-btn')
+                .forEach(btn =>
+                    btn.classList.remove('active')
+                );
+
+            document
+                .querySelectorAll('.tab-content')
+                .forEach(content =>
+                    content.classList.remove('active')
+                );
+
+            if (tabName === 'cadastro') {
+
+                document
+                    .querySelector('.tab-btn:nth-child(1)')
+                    .classList.add('active');
+
+                document
+                    .getElementById('tab-cadastro')
+                    .classList.add('active');
+
+            } else {
+
+                document
+                    .querySelector('.tab-btn:nth-child(2)')
+                    .classList.add('active');
+
+                document
+                    .getElementById('tab-gerenciamento')
+                    .classList.add('active');
+
+                listarPromocoesAdmin();
+            }
+        }
+
+        /* =====================================================
+           PREVIEW
+        ====================================================== */
+
+        const inputTitulo =
+            document.getElementById('titulo');
+
+        const inputDescricao =
+            document.getElementById('descricao');
+
+        const inputImagem =
+            document.getElementById('imagem');
+
+        const previewTitulo =
+            document.getElementById('preview-titulo');
+
+        const previewDescricao =
+            document.getElementById('preview-descricao');
+
+        const previewImg =
+            document.getElementById('preview-img');
+
+        inputTitulo.addEventListener(
+            'input',
+            () => {
+
+            document
+                .getElementById('count-titulo')
+                .textContent =
+                    inputTitulo.value.length;
+
+            previewTitulo.textContent =
+                inputTitulo.value ||
+                'Título da promoção';
+        });
+
+        inputDescricao.addEventListener(
+            'input',
+            () => {
+
+            document
+                .getElementById('count-descricao')
+                .textContent =
+                    inputDescricao.value.length;
+
+            previewDescricao.textContent =
+                inputDescricao.value ||
+                'A descrição aparecerá aqui.';
+        });
+
+        inputImagem.addEventListener(
+            'change',
+            function() {
+
+            const arquivo = this.files[0];
+
+            if (!arquivo) return;
+
+            const leitor = new FileReader();
+
+            leitor.onload = function(e) {
+
+                previewImg.src =
+                    e.target.result;
+            }
+
+            leitor.readAsDataURL(arquivo);
+        });
+
+        /* =====================================================
+           CADASTRAR
+        ====================================================== */
+
+        document
+            .getElementById('form-promocao')
+            .addEventListener(
+                'submit',
+                async (e) => {
+
+            e.preventDefault();
+
+            const formData =
+                new FormData(e.target);
+
+            try {
+
+                const res =
+                    await fetch(
+                        API_BASE,
+                        {
+                            method: 'POST',
+                            body: formData
+                        }
+                    );
+
+                if (!res.ok) {
+
+                    throw new Error();
+                }
+
+                alert(
+                    'Promoção publicada com sucesso!'
+                );
+
+                e.target.reset();
+
+            } catch (err) {
+
+                alert(
+                    'Erro ao publicar promoção.'
+                );
+            }
+        });
+
+        /* =====================================================
+           LISTAR
+        ====================================================== */
+
+        async function listarPromocoesAdmin() {
+
+            const tbody =
+                document.getElementById(
+                    'lista-promocoes-corpo'
+                );
+
+            tbody.innerHTML =
+                '<tr><td colspan=\"4\">Carregando...</td></tr>';
+
+            try {
+
+                const resposta =
+                    await fetch(API_BASE);
+
+                const dados =
+                    await resposta.json();
+
+                tbody.innerHTML = '';
+
+                if (dados.length === 0) {
+
+                    tbody.innerHTML = `
+
+                        <tr>
+
+                            <td colspan="4">
+
+                                Nenhuma promoção cadastrada.
+
+                            </td>
+
+                        </tr>
+
+                    `;
+
+                    return;
+                }
+
+                dados.forEach(promo => {
+
+                    const tr =
+                        document.createElement('tr');
+
+                    tr.innerHTML = `
+
+                        <td>
+
+                            <img
+                                src="${promo.url_imagem}"
+                                class="img-thumb"
+                            >
+
+                        </td>
+
+                        <td>
+
+                            ${promo.titulo}
+
+                        </td>
+
+                        <td>
+
+                            ${
+                                promo.ativa
+                                ? 'Ativa'
+                                : 'Pausada'
+                            }
+
+                        </td>
+
+                        <td>
+
+                            <button
+                                class="btn-delete"
+                                onclick="deletarPromocao('${promo.id}')"
+                            >
+
+                                Excluir
+
+                            </button>
+
+                        </td>
+
+                    `;
+
+                    tbody.appendChild(tr);
+
+                });
+
+            } catch (erro) {
+
+                tbody.innerHTML = `
+
+                    <tr>
+
+                        <td colspan="4">
+
+                            Erro ao carregar promoções.
+
+                        </td>
+
+                    </tr>
+
+                `;
+            }
+        }
+
+        /* =====================================================
+           DELETE
+        ====================================================== */
+
+        async function deletarPromocao(id) {
+
+            if (
+                !confirm(
+                    'Deseja realmente excluir esta promoção?'
+                )
+            ) return;
+
+            try {
+
+                const res =
+                    await fetch(
+                        `${API_BASE}/${id}`,
+                        {
+                            method: 'DELETE'
+                        }
+                    );
+
+                if (!res.ok) {
+
+                    throw new Error();
+                }
+
+                listarPromocoesAdmin();
+
+            } catch (erro) {
+
+                alert(
+                    'Erro ao excluir promoção.'
+                );
+            }
+        }
+
+    </script>
+
+</body>
+</html>
