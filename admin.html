@@ -1,756 +1,1383 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin · AcerteAqui</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+<style>
+:root {
+  --teal: #00B4C6;
+  --teal-700: #0891A0;
+  --teal-50: #ECFAFB;
+  --bg: #FBFAF7;
+  --bg-warm: #F5F1EA;
+  --paper: #FFFFFF;
+  --ink: #0E1A26;
+  --ink-2: #2C3A47;
+  --ink-3: #5B6B7C;
+  --ink-4: #8C9AA8;
+  --hairline: #EEE9DF;
+  --hairline-2: #E5DFD2;
+  --peach: #FFD9C0;
+  --peach-deep: #E8835F;
+  --mint: #C7E8D8;
+  --mint-deep: #2E7D5F;
+  --red: #E53E3E;
+  --red-bg: #FFF5F5;
+  --shadow-sm: 0 1px 2px rgba(14,26,38,0.04), 0 1px 1px rgba(14,26,38,0.03);
+  --shadow-md: 0 4px 14px -4px rgba(14,26,38,0.08), 0 2px 4px rgba(14,26,38,0.04);
+  --shadow-lg: 0 24px 48px -16px rgba(14,26,38,0.16), 0 8px 16px -8px rgba(14,26,38,0.08);
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+}
 
-    <meta charset="UTF-8">
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
 
-    <title>
-        Painel Administrativo - AcerteAqui
-    </title>
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 0%, rgba(0,180,198,0.05) 0%, transparent 35%),
+    radial-gradient(circle at 85% 5%, rgba(107,71,184,0.03) 0%, transparent 40%);
+  pointer-events: none;
+  z-index: 0;
+}
 
-    <!-- GOOGLE FONTS -->
+::selection { background: var(--ink); color: var(--bg); }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 1; }
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+/* ═══════════ NAV ═══════════ */
+.nav-outer {
+  position: sticky;
+  top: 16px;
+  z-index: 100;
+  padding: 0 28px;
+}
 
-    <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossorigin
-    >
+.nav {
+  max-width: 1224px;
+  margin: 0 auto;
+  background: rgba(255,255,255,0.82);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid var(--hairline);
+  border-radius: 100px;
+  padding: 10px 12px 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow-sm);
+}
 
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet"
-    >
+.brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); }
+.brand-mark { width: 26px; height: 28px; flex-shrink: 0; }
+.brand-name { font-size: 16px; font-weight: 600; letter-spacing: -0.4px; }
+.brand-name span { color: var(--teal-700); font-weight: 700; }
+.brand-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--ink-4); margin: 0 8px; }
+.brand-tag { font-size: 13px; color: var(--ink-3); font-weight: 500; }
 
-    <!-- CSS -->
+.nav-right { display: flex; align-items: center; gap: 8px; }
 
-    <link rel="stylesheet" href="style.css">
+.nav-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink-3);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 100px;
+  background: var(--bg-warm);
+  border: 1px solid var(--hairline);
+  transition: all .2s;
+}
+.nav-back-link:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
+.admin-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 9px 14px;
+  border-radius: 100px;
+}
+.pulse-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #4ADE80;
+  box-shadow: 0 0 0 3px rgba(74,222,128,0.25);
+  animation: livePulse 2s ease-in-out infinite;
+}
+@keyframes livePulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(74,222,128,0.4); }
+  50% { box-shadow: 0 0 0 7px rgba(74,222,128,0); }
+}
+
+/* ═══════════ PAGE HEADER ═══════════ */
+.page-header {
+  padding: 44px 0 36px;
+}
+
+.page-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.page-eyebrow::before { content:''; width:16px; height:1px; background:var(--ink-4); }
+
+.page-title {
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 400;
+  letter-spacing: -1.5px;
+  line-height: 0.98;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+.page-title em { font-style: italic; color: var(--teal-700); }
+
+.page-subtitle { font-size: 15px; color: var(--ink-3); max-width: 480px; }
+
+/* ═══════════ TABS ═══════════ */
+.tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: 100px;
+  padding: 4px;
+  width: fit-content;
+  margin-bottom: 36px;
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  font-family: 'Geist', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-3);
+  padding: 9px 20px;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all .2s;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.tab-btn:hover { color: var(--ink); }
+.tab-btn.active {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: var(--shadow-sm);
+}
+
+.tab-count {
+  font-size: 10px;
+  background: var(--bg-warm);
+  color: var(--ink-3);
+  padding: 2px 7px;
+  border-radius: 100px;
+  font-weight: 600;
+}
+.tab-btn.active .tab-count { background: rgba(255,255,255,0.15); color: var(--paper); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ═══════════ LAYOUT GRID ═══════════ */
+.admin-layout {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 20px;
+  align-items: start;
+}
+
+/* ═══════════ CARD ═══════════ */
+.card {
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 28px 32px 0;
+  margin-bottom: 28px;
+}
+
+.card-header h2 {
+  font-family: 'Instrument Serif', serif;
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: -0.6px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.card-header p { font-size: 13px; color: var(--ink-3); }
+
+.card-body { padding: 0 32px 32px; }
+
+/* ═══════════ FORM ═══════════ */
+.form-group {
+  margin-bottom: 22px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  letter-spacing: 0.3px;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  padding: 12px 16px;
+  font-family: 'Geist', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  transition: border-color .2s, box-shadow .2s;
+  outline: none;
+  -webkit-appearance: none;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  border-color: var(--teal-700);
+  box-shadow: 0 0 0 3px rgba(0,180,198,0.12);
+}
+
+.form-group textarea { resize: vertical; min-height: 90px; }
+
+.char-counter {
+  text-align: right;
+  font-size: 11px;
+  color: var(--ink-4);
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.toggle-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.toggle-group-label { font-size: 14px; color: var(--ink-2); font-weight: 500; }
+.toggle-group-sub { font-size: 12px; color: var(--ink-4); margin-top: 2px; }
+
+/* Toggle switch */
+.toggle-switch {
+  width: 42px; height: 24px;
+  background: var(--hairline-2);
+  border-radius: 100px;
+  position: relative;
+  flex-shrink: 0;
+  transition: background .2s;
+  cursor: pointer;
+}
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--paper);
+  transition: transform .2s;
+  box-shadow: var(--shadow-sm);
+}
+input[type="checkbox"]:checked + .toggle-switch { background: var(--teal-700); }
+input[type="checkbox"]:checked + .toggle-switch::after { transform: translateX(18px); }
+input[type="checkbox"] { display: none; }
+
+/* ═══════════ UPLOAD ZONE ═══════════ */
+.upload-zone {
+  border: 2px dashed var(--hairline-2);
+  border-radius: var(--r-lg);
+  padding: 32px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .25s;
+  background: var(--bg);
+}
+.upload-zone:hover, .upload-zone.dragging {
+  border-color: var(--teal);
+  background: var(--teal-50);
+}
+
+.upload-icon {
+  width: 48px; height: 48px;
+  border-radius: 16px;
+  background: var(--bg-warm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+  color: var(--ink-3);
+}
+
+.upload-zone h3 { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.upload-zone p { font-size: 13px; color: var(--ink-3); }
+.upload-hint {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--ink-4);
+  background: var(--bg-warm);
+  padding: 4px 12px;
+  border-radius: 100px;
+  border: 1px solid var(--hairline);
+}
+
+.upload-success {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: center;
+}
+.upload-success-icon {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--mint);
+  color: var(--mint-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.upload-success strong { font-size: 14px; color: var(--ink); }
+.upload-success p { font-size: 12px; color: var(--ink-3); margin-top: 3px; }
+
+/* ═══════════ SUBMIT ═══════════ */
+.btn-submit {
+  width: 100%;
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  border-radius: 100px;
+  padding: 15px 24px;
+  font-family: 'Geist', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .2s, transform .15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  letter-spacing: -0.2px;
+  margin-top: 8px;
+}
+.btn-submit:hover:not(:disabled) { background: var(--teal-700); transform: translateY(-1px); }
+.btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ═══════════ PREVIEW STICKY ═══════════ */
+.preview-sticky {
+  position: sticky;
+  top: 90px;
+}
+
+.preview-label {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  font-weight: 600;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.preview-label::before { content: ''; width: 16px; height: 1px; background: var(--ink-4); }
+
+.preview-card {
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.preview-card-img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  display: block;
+  background: var(--bg-warm);
+}
+
+.preview-card-body { padding: 20px; }
+
+.preview-card-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  background: var(--bg-warm);
+  padding: 4px 10px;
+  border-radius: 100px;
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+.preview-card-body h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.3px;
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+.preview-card-body p {
+  font-size: 13px;
+  color: var(--ink-3);
+  line-height: 1.55;
+  margin-bottom: 16px;
+}
+
+.preview-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline);
+}
+.preview-cta {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.preview-arrow {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+
+.preview-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+.preview-info-box {
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  padding: 12px;
+  text-align: center;
+}
+.preview-info-box span { font-size: 10px; color: var(--ink-4); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 4px; }
+.preview-info-box strong { font-size: 12px; color: var(--ink-2); font-weight: 600; }
+
+/* ═══════════ TABELA DE PROMOÇÕES ═══════════ */
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead tr {
+  background: var(--bg);
+  border-bottom: 1px solid var(--hairline);
+}
+
+thead th {
+  padding: 14px 20px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-4);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+tbody tr {
+  border-bottom: 1px solid var(--hairline);
+  transition: background .15s;
+}
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--bg); }
+
+tbody td {
+  padding: 16px 20px;
+  font-size: 14px;
+  color: var(--ink-2);
+  vertical-align: middle;
+}
+
+.table-thumb {
+  width: 64px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+  background: var(--bg-warm);
+}
+
+.table-title {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+.table-cat {
+  font-size: 12px;
+  color: var(--ink-4);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.badge-active { background: var(--mint); color: var(--mint-deep); }
+.badge-paused { background: var(--bg-warm); color: var(--ink-3); }
+.badge-featured { background: var(--teal-50); color: var(--teal-700); margin-left: 6px; }
+
+.btn-delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--hairline);
+  color: var(--ink-3);
+  font-family: 'Geist', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 7px 14px;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all .2s;
+}
+.btn-delete:hover {
+  background: var(--red-bg);
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.table-empty {
+  text-align: center;
+  padding: 60px 24px;
+  color: var(--ink-3);
+  font-size: 14px;
+}
+.table-empty h3 {
+  font-family: 'Instrument Serif', serif;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+/* ═══════════ CROPPER MODAL ═══════════ */
+.cropper-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s;
+}
+.cropper-modal.active { opacity: 1; pointer-events: all; }
+
+.cropper-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(14,26,38,0.7);
+  backdrop-filter: blur(6px);
+}
+
+.cropper-box {
+  position: relative;
+  z-index: 1;
+  background: var(--paper);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lg);
+  width: 90%;
+  max-width: 900px;
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cropper-head {
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cropper-head h2 {
+  font-family: 'Instrument Serif', serif;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.5px;
+  color: var(--ink);
+}
+.cropper-head p { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+
+.cropper-close {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  color: var(--ink-3);
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .2s;
+}
+.cropper-close:hover { background: var(--ink); color: var(--paper); }
+
+.cropper-body-grid {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  overflow: hidden;
+  flex: 1;
+}
+
+.cropper-editor {
+  overflow: hidden;
+  position: relative;
+}
+
+.cropper-editor img { max-height: 420px; display: block; }
+
+.cropper-controls {
+  padding: 16px 20px;
+  border-top: 1px solid var(--hairline);
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.zoom-wrap { display: flex; align-items: center; gap: 10px; flex: 1; }
+.zoom-btn {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  color: var(--ink);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .2s;
+}
+.zoom-btn:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+input[type="range"] {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 4px;
+  border-radius: 100px;
+  background: var(--hairline-2);
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--ink);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.crop-actions { display: flex; gap: 8px; }
+
+.btn-reset {
+  background: transparent;
+  border: 1px solid var(--hairline);
+  color: var(--ink-3);
+  font-family: 'Geist', sans-serif;
+  font-size: 13px;
+  padding: 9px 16px;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all .2s;
+}
+.btn-reset:hover { border-color: var(--ink); color: var(--ink); }
+
+.btn-apply {
+  background: var(--ink);
+  border: none;
+  color: var(--paper);
+  font-family: 'Geist', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 20px;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: background .2s;
+}
+.btn-apply:hover { background: var(--teal-700); }
+
+.cropper-preview-panel {
+  background: var(--bg);
+  border-left: 1px solid var(--hairline);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.preview-panel-label {
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  font-weight: 600;
+}
+
+.crop-preview-img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: var(--r-md);
+  background: var(--hairline);
+  display: block;
+}
+
+.crop-preview-desc {
+  font-size: 12px;
+  color: var(--ink-4);
+  line-height: 1.55;
+}
+
+/* ═══════════ TOAST ═══════════ */
+.toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translate(-50%, 120px);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 12px 22px 12px 14px;
+  border-radius: 100px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+  box-shadow: var(--shadow-lg);
+}
+.toast.show { transform: translate(-50%, 0); }
+.toast.error { background: var(--red); }
+.toast-icon {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.toast.error .toast-icon { background: rgba(255,255,255,0.2); color: var(--paper); }
+
+/* ═══════════ RESPONSIVE ═══════════ */
+@media (max-width: 960px) {
+  .wrap { padding: 0 18px; }
+  .nav-outer { padding: 0 16px; top: 12px; }
+  .brand-tag, .brand-dot { display: none; }
+  .admin-layout { grid-template-columns: 1fr; }
+  .preview-sticky { position: static; }
+  .cropper-body-grid { grid-template-columns: 1fr; }
+  .cropper-preview-panel { border-left: none; border-top: 1px solid var(--hairline); }
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
 </head>
-
 <body>
 
-    <!-- =====================================================
-         TOP NAV
-    ====================================================== -->
+<!-- NAV -->
+<div class="nav-outer">
+  <nav class="nav">
+    <a href="index.html" class="brand">
+      <svg class="brand-mark" viewBox="0 0 26 28" fill="none">
+        <polygon points="13,0 26,22 13,17" fill="#00B4C6"/>
+        <polygon points="13,0 0,22 13,17" fill="#5B6B7C"/>
+        <polygon points="0,22 26,22 13,17" fill="#0E1A26"/>
+      </svg>
+      <div class="brand-name">Acerte<span>aqui</span></div>
+      <div class="brand-dot"></div>
+      <div class="brand-tag">Admin</div>
+    </a>
+    <div class="nav-right">
+      <div class="admin-badge">
+        <span class="pulse-dot"></span>
+        Sistema online
+      </div>
+      <a href="index.html" class="nav-back-link">
+        ← Voltar à vitrine
+      </a>
+    </div>
+  </nav>
+</div>
 
-    <nav class="top-nav">
+<!-- PAGE HEADER -->
+<div class="wrap">
+  <div class="page-header">
+    <div class="page-eyebrow">Painel Administrativo</div>
+    <h1 class="page-title">Promoções & <em>Campanhas</em></h1>
+    <p class="page-subtitle">Gerencie benefícios, campanhas e ofertas dos parceiros oficiais do AcerteAqui.</p>
+  </div>
 
-        <div class="top-nav-container">
+  <!-- TABS -->
+  <div class="tabs-bar">
+    <button class="tab-btn active" onclick="switchTab('cadastro')">
+      <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 2V12M2 7H12"/></svg>
+      Nova Promoção
+    </button>
+    <button class="tab-btn" onclick="switchTab('gerenciar')" id="tab-btn-gerenciar">
+      <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="10" height="10" rx="1.5"/><path d="M5 7H9M5 5H9M5 9H8"/></svg>
+      Promoções Ativas
+      <span class="tab-count" id="count-badge">–</span>
+    </button>
+  </div>
 
-            <a
-                href="index.html"
-                class="back-link"
-            >
-                ← Voltar para a vitrine
-            </a>
+  <!-- TAB CADASTRO -->
+  <div class="tab-content active" id="tab-cadastro">
+    <div class="admin-layout">
 
-            <div class="security-badge">
-                Painel Administrativo
+      <!-- FORM -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Criar nova promoção</h2>
+          <p>Configure os dados da campanha de parceiro</p>
+        </div>
+        <div class="card-body">
+          <form id="form-promocao">
+
+            <div class="form-group">
+              <label for="titulo">Título da promoção</label>
+              <input type="text" id="titulo" name="titulo" maxlength="45" required placeholder="Ex: 45% OFF na primeira anuidade">
+              <div class="char-counter"><span id="count-titulo">0</span>/45</div>
             </div>
 
-        </div>
+            <div class="form-group">
+              <label for="descricao">Descrição curta</label>
+              <textarea id="descricao" name="descricao" rows="3" maxlength="110" required placeholder="Descreva brevemente o benefício..."></textarea>
+              <div class="char-counter"><span id="count-descricao">0</span>/110</div>
+            </div>
 
-    </nav>
+            <div class="form-group">
+              <label for="link_destino">Link oficial da promoção</label>
+              <input type="url" id="link_destino" name="link_destino" required placeholder="https://parceiro.com.br">
+            </div>
 
-    <!-- =====================================================
-         MAIN
-    ====================================================== -->
+            <div class="form-group">
+              <label>Imagem da campanha</label>
+              <div class="upload-zone" id="upload-zone">
+                <input type="file" id="imagem" accept="image/*" hidden>
+                <div class="upload-zone-content">
+                  <div class="upload-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15V19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V15"/><path d="M17 8L12 3L7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  </div>
+                  <h3>Envie sua imagem</h3>
+                  <p>Clique ou arraste uma imagem</p>
+                  <span class="upload-hint">PNG, JPG ou WEBP · Proporção 16:9 recomendada</span>
+                </div>
+              </div>
+            </div>
 
-    <main
-        class="container"
-        style="max-width: 1300px;"
-    >
+            <div class="form-row">
+              <div class="form-group">
+                <label for="categoria">Categoria</label>
+                <select id="categoria" name="categoria">
+                  <option value="Destaques">Destaques</option>
+                  <option value="Financeiro">Financeiro</option>
+                  <option value="Parceiros">Parceiros</option>
+                  <option value="Ofertas">Ofertas</option>
+                  <option value="Educação">Educação</option>
+                  <option value="Saúde">Saúde</option>
+                  <option value="Mobilidade">Mobilidade</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="prioridade">Prioridade (0–999)</label>
+                <input type="number" id="prioridade" name="prioridade" value="0" min="0" max="999">
+              </div>
+            </div>
 
-        <!-- HEADER -->
+            <div class="form-row">
+              <div class="form-group">
+                <label>Status</label>
+                <label class="toggle-group" for="ativa">
+                  <div>
+                    <div class="toggle-group-label">Promoção ativa</div>
+                    <div class="toggle-group-sub">Visível no portal</div>
+                  </div>
+                  <input type="checkbox" id="ativa" name="ativa" checked>
+                  <span class="toggle-switch"></span>
+                </label>
+              </div>
+              <div class="form-group">
+                <label>Destaque</label>
+                <label class="toggle-group" for="destaque">
+                  <div>
+                    <div class="toggle-group-label">Exibir em destaque</div>
+                    <div class="toggle-group-sub">Hero principal</div>
+                  </div>
+                  <input type="checkbox" id="destaque" name="destaque">
+                  <span class="toggle-switch"></span>
+                </label>
+              </div>
+            </div>
 
-        <div
-            style="
-                margin-bottom: 2.5rem;
-            "
-        >
-
-            <span class="section-mini-title">
-                GERENCIAMENTO
-            </span>
-
-            <h1
-                style="
-                    font-size: 2.5rem;
-                    color: var(--aa-primary-dark);
-                    margin-top: 1rem;
-                    margin-bottom: 1rem;
-                "
-            >
-                Painel de Promoções
-            </h1>
-
-            <p
-                style="
-                    color: var(--aa-text-light);
-                    max-width: 700px;
-                    line-height: 1.7;
-                "
-            >
-
-                Gerencie os benefícios exibidos
-                para usuários do AcerteAqui.
-
-            </p>
-
-        </div>
-
-        <!-- TABS -->
-
-        <div class="admin-tabs">
-
-            <button
-                class="tab-btn active"
-                onclick="switchTab('cadastro')"
-            >
-                Nova Promoção
+            <button type="submit" class="btn-submit">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11L11 3M11 3H4M11 3V10"/></svg>
+              Publicar promoção
             </button>
-
-            <button
-                class="tab-btn"
-                onclick="switchTab('gerenciamento')"
-            >
-                Promoções Ativas
-            </button>
-
+          </form>
         </div>
-
-        <!-- =====================================================
-             ABA CADASTRO
-        ====================================================== -->
-
-        <div
-            id="tab-cadastro"
-            class="tab-content active"
-        >
-
-            <div
-                style="
-                    display:grid;
-                    grid-template-columns:
-                        1.1fr 0.9fr;
-                    gap:2rem;
-                    align-items:start;
-                "
-                class="admin-responsive-grid"
-            >
-
-                <!-- FORM -->
-
-                <div class="admin-card">
-
-                    <form
-                        id="form-promocao"
-                        enctype="multipart/form-data"
-                    >
-
-                        <!-- TÍTULO -->
-
-                        <div class="form-group">
-
-                            <label for="titulo">
-                                Título da promoção
-                            </label>
-
-                            <input
-                                type="text"
-                                id="titulo"
-                                name="titulo"
-                                maxlength="45"
-                                required
-                                placeholder="Ex: 25% OFF na assinatura premium"
-                            >
-
-                            <div class="char-counter">
-                                <span id="count-titulo">
-                                    0
-                                </span>/45
-                            </div>
-
-                        </div>
-
-                        <!-- DESCRIÇÃO -->
-
-                        <div class="form-group">
-
-                            <label for="descricao">
-                                Descrição curta
-                            </label>
-
-                            <textarea
-                                id="descricao"
-                                name="descricao"
-                                rows="4"
-                                maxlength="110"
-                                required
-                                placeholder="Descreva brevemente o benefício..."
-                            ></textarea>
-
-                            <div class="char-counter">
-                                <span id="count-descricao">
-                                    0
-                                </span>/110
-                            </div>
-
-                        </div>
-
-                        <!-- LINK -->
-
-                        <div class="form-group">
-
-                            <label for="link_destino">
-                                Link oficial da promoção
-                            </label>
-
-                            <input
-                                type="url"
-                                id="link_destino"
-                                name="link_destino"
-                                required
-                                placeholder="https://parceiro.com.br"
-                            >
-
-                        </div>
-
-                        <!-- IMAGEM -->
-
-                        <div class="form-group">
-
-                            <label for="imagem">
-                                Imagem da campanha
-                            </label>
-
-                            <input
-                                type="file"
-                                id="imagem"
-                                name="imagem"
-                                accept="image/*"
-                                required
-                            >
-
-                        </div>
-
-                        <!-- STATUS -->
-
-                        <div class="form-group">
-
-                            <label for="ativa">
-                                Status
-                            </label>
-
-                            <select
-                                id="ativa"
-                                name="ativa"
-                            >
-
-                                <option value="true">
-                                    Ativa
-                                </option>
-
-                                <option value="false">
-                                    Pausada
-                                </option>
-
-                            </select>
-
-                        </div>
-
-                        <!-- BUTTON -->
-
-                        <button
-                            type="submit"
-                            class="btn-submit"
-                        >
-
-                            Publicar promoção
-
-                        </button>
-
-                    </form>
-
-                </div>
-
-                <!-- PREVIEW -->
-
-                <div
-                    class="preview-column"
-                    style="
-                        position:sticky;
-                        top:120px;
-                    "
-                >
-
-                    <div
-                        style="
-                            margin-bottom:1rem;
-                            color:var(--aa-text-light);
-                            font-size:0.85rem;
-                            font-weight:600;
-                            letter-spacing:1px;
-                        "
-                    >
-                        PREVIEW EM TEMPO REAL
-                    </div>
-
-                    <div class="promo-container">
-
-                        <div class="promo-card-link">
-
-                            <div class="promo-image-wrapper">
-
-                                <div class="promo-gradient"></div>
-
-                                <span class="promo-badge">
-                                    Parceiro Oficial
-                                </span>
-
-                                <img
-                                    id="preview-img"
-                                    src="https://images.unsplash.com/photo-1557200134-90327ee9fafa?q=80&w=600&auto=format&fit=crop"
-                                    class="promo-imagem"
-                                >
-
-                            </div>
-
-                            <div class="promo-info-bloco">
-
-                                <h3
-                                    id="preview-titulo"
-                                    class="promo-titulo-interno"
-                                >
-
-                                    Título da promoção
-
-                                </h3>
-
-                                <p
-                                    id="preview-descricao"
-                                    class="promo-descricao-interna"
-                                >
-
-                                    A descrição da promoção
-                                    aparecerá aqui automaticamente.
-
-                                </p>
-
-                                <div class="promo-cta-indicator">
-
-                                    <span>
-                                        Resgatar benefício
-                                    </span>
-
-                                    <span class="arrow">
-                                        →
-                                    </span>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
+      </div>
+
+      <!-- PREVIEW -->
+      <div>
+        <div class="preview-sticky">
+          <div class="preview-label">Preview em tempo real</div>
+          <div class="preview-card">
+            <img id="preview-img" src="https://images.unsplash.com/photo-1557200134-90327ee9fafa?q=80&w=1200&auto=format&fit=crop" alt="Preview" class="preview-card-img">
+            <div class="preview-card-body">
+              <span class="preview-card-tag">Parceiro Oficial</span>
+              <h3 id="preview-titulo">Título da promoção</h3>
+              <p id="preview-descricao">A descrição da promoção aparecerá aqui automaticamente.</p>
+              <div class="preview-card-footer">
+                <span class="preview-cta">Resgatar benefício</span>
+                <span class="preview-arrow">→</span>
+              </div>
             </div>
-
-        </div>
-
-        <!-- =====================================================
-             ABA GERENCIAMENTO
-        ====================================================== -->
-
-        <div
-            id="tab-gerenciamento"
-            class="tab-content"
-        >
-
-            <div class="admin-card">
-
-                <div
-                    style="
-                        display:flex;
-                        justify-content:space-between;
-                        align-items:center;
-                        margin-bottom:1.5rem;
-                    "
-                >
-
-                    <h3
-                        style="
-                            color:var(--aa-primary-dark);
-                            font-size:1.3rem;
-                        "
-                    >
-                        Promoções cadastradas
-                    </h3>
-
-                </div>
-
-                <div style="overflow-x:auto;">
-
-                    <table class="admin-table">
-
-                        <thead>
-
-                            <tr>
-
-                                <th>Imagem</th>
-
-                                <th>Título</th>
-
-                                <th>Status</th>
-
-                                <th>Ações</th>
-
-                            </tr>
-
-                        </thead>
-
-                        <tbody id="lista-promocoes-corpo">
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
+          </div>
+          <div class="preview-info-grid">
+            <div class="preview-info-box">
+              <span>Formato</span>
+              <strong>WEBP</strong>
             </div>
-
+            <div class="preview-info-box">
+              <span>Proporção</span>
+              <strong>16:9</strong>
+            </div>
+            <div class="preview-info-box">
+              <span>Qualidade</span>
+              <strong>Otimizada</strong>
+            </div>
+          </div>
         </div>
-
-    </main>
-
-    <!-- =====================================================
-         SCRIPT
-    ====================================================== -->
-
-    <script>
-
-        const API_BASE =
-            'http://localhost:3000/api/promocoes';
-
-        const IMAGE_FALLBACK =
-            'https://images.unsplash.com/photo-1557200134-90327ee9fafa?q=80&w=600&auto=format&fit=crop';
-
-        /* =====================================================
-           TABS
-        ====================================================== */
-
-        function switchTab(tabName) {
-
-            document
-                .querySelectorAll('.tab-btn')
-                .forEach(btn =>
-                    btn.classList.remove('active')
-                );
-
-            document
-                .querySelectorAll('.tab-content')
-                .forEach(content =>
-                    content.classList.remove('active')
-                );
-
-            if (tabName === 'cadastro') {
-
-                document
-                    .querySelector('.tab-btn:nth-child(1)')
-                    .classList.add('active');
-
-                document
-                    .getElementById('tab-cadastro')
-                    .classList.add('active');
-
-            } else {
-
-                document
-                    .querySelector('.tab-btn:nth-child(2)')
-                    .classList.add('active');
-
-                document
-                    .getElementById('tab-gerenciamento')
-                    .classList.add('active');
-
-                listarPromocoesAdmin();
-            }
-        }
-
-        /* =====================================================
-           PREVIEW
-        ====================================================== */
-
-        const inputTitulo =
-            document.getElementById('titulo');
-
-        const inputDescricao =
-            document.getElementById('descricao');
-
-        const inputImagem =
-            document.getElementById('imagem');
-
-        const previewTitulo =
-            document.getElementById('preview-titulo');
-
-        const previewDescricao =
-            document.getElementById('preview-descricao');
-
-        const previewImg =
-            document.getElementById('preview-img');
-
-        inputTitulo.addEventListener(
-            'input',
-            () => {
-
-            document
-                .getElementById('count-titulo')
-                .textContent =
-                    inputTitulo.value.length;
-
-            previewTitulo.textContent =
-                inputTitulo.value ||
-                'Título da promoção';
-        });
-
-        inputDescricao.addEventListener(
-            'input',
-            () => {
-
-            document
-                .getElementById('count-descricao')
-                .textContent =
-                    inputDescricao.value.length;
-
-            previewDescricao.textContent =
-                inputDescricao.value ||
-                'A descrição aparecerá aqui.';
-        });
-
-        inputImagem.addEventListener(
-            'change',
-            function() {
-
-            const arquivo = this.files[0];
-
-            if (!arquivo) return;
-
-            const leitor = new FileReader();
-
-            leitor.onload = function(e) {
-
-                previewImg.src =
-                    e.target.result;
-            }
-
-            leitor.readAsDataURL(arquivo);
-        });
-
-        /* =====================================================
-           CADASTRAR
-        ====================================================== */
-
-        document
-            .getElementById('form-promocao')
-            .addEventListener(
-                'submit',
-                async (e) => {
-
-            e.preventDefault();
-
-            const formData =
-                new FormData(e.target);
-
-            try {
-
-                const res =
-                    await fetch(
-                        API_BASE,
-                        {
-                            method: 'POST',
-                            body: formData
-                        }
-                    );
-
-                if (!res.ok) {
-
-                    throw new Error();
-                }
-
-                alert(
-                    'Promoção publicada com sucesso!'
-                );
-
-                e.target.reset();
-
-            } catch (err) {
-
-                alert(
-                    'Erro ao publicar promoção.'
-                );
-            }
-        });
-
-        /* =====================================================
-           LISTAR
-        ====================================================== */
-
-        async function listarPromocoesAdmin() {
-
-            const tbody =
-                document.getElementById(
-                    'lista-promocoes-corpo'
-                );
-
-            tbody.innerHTML =
-                '<tr><td colspan=\"4\">Carregando...</td></tr>';
-
-            try {
-
-                const resposta =
-                    await fetch(API_BASE);
-
-                const dados =
-                    await resposta.json();
-
-                tbody.innerHTML = '';
-
-                if (dados.length === 0) {
-
-                    tbody.innerHTML = `
-
-                        <tr>
-
-                            <td colspan="4">
-
-                                Nenhuma promoção cadastrada.
-
-                            </td>
-
-                        </tr>
-
-                    `;
-
-                    return;
-                }
-
-                dados.forEach(promo => {
-
-                    const tr =
-                        document.createElement('tr');
-
-                    tr.innerHTML = `
-
-                        <td>
-
-                            <img
-                                src="${promo.url_imagem}"
-                                class="img-thumb"
-                            >
-
-                        </td>
-
-                        <td>
-
-                            ${promo.titulo}
-
-                        </td>
-
-                        <td>
-
-                            ${
-                                promo.ativa
-                                ? 'Ativa'
-                                : 'Pausada'
-                            }
-
-                        </td>
-
-                        <td>
-
-                            <button
-                                class="btn-delete"
-                                onclick="deletarPromocao('${promo.id}')"
-                            >
-
-                                Excluir
-
-                            </button>
-
-                        </td>
-
-                    `;
-
-                    tbody.appendChild(tr);
-
-                });
-
-            } catch (erro) {
-
-                tbody.innerHTML = `
-
-                    <tr>
-
-                        <td colspan="4">
-
-                            Erro ao carregar promoções.
-
-                        </td>
-
-                    </tr>
-
-                `;
-            }
-        }
-
-        /* =====================================================
-           DELETE
-        ====================================================== */
-
-        async function deletarPromocao(id) {
-
-            if (
-                !confirm(
-                    'Deseja realmente excluir esta promoção?'
-                )
-            ) return;
-
-            try {
-
-                const res =
-                    await fetch(
-                        `${API_BASE}/${id}`,
-                        {
-                            method: 'DELETE'
-                        }
-                    );
-
-                if (!res.ok) {
-
-                    throw new Error();
-                }
-
-                listarPromocoesAdmin();
-
-            } catch (erro) {
-
-                alert(
-                    'Erro ao excluir promoção.'
-                );
-            }
-        }
-
-    </script>
-
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TAB GERENCIAR -->
+  <div class="tab-content" id="tab-gerenciar">
+    <div class="card">
+      <div class="card-header">
+        <h2>Promoções cadastradas</h2>
+        <p>Gerencie e remova campanhas existentes</p>
+      </div>
+      <div class="card-body" style="padding-top:0;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Imagem</th>
+                <th>Promoção</th>
+                <th>Status</th>
+                <th>Prioridade</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-corpo">
+              <tr><td colspan="5" class="table-empty">Carregando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<!-- CROPPER MODAL -->
+<div class="cropper-modal" id="cropper-modal">
+  <div class="cropper-backdrop"></div>
+  <div class="cropper-box">
+    <div class="cropper-head">
+      <div>
+        <h2>Ajustar imagem</h2>
+        <p>Posicione e redimensione para a proporção 16:9</p>
+      </div>
+      <button class="cropper-close" id="close-cropper">✕</button>
+    </div>
+    <div class="cropper-body-grid">
+      <div class="cropper-editor">
+        <img id="cropper-image" src="">
+        <div class="cropper-controls">
+          <div class="zoom-wrap">
+            <button type="button" class="zoom-btn" id="zoom-out">−</button>
+            <input type="range" id="zoom-slider" min="0" max="100" value="0">
+            <button type="button" class="zoom-btn" id="zoom-in">+</button>
+          </div>
+          <div class="crop-actions">
+            <button type="button" class="btn-reset" id="reset-cropper">Resetar</button>
+            <button type="button" class="btn-apply" id="apply-crop">Aplicar imagem</button>
+          </div>
+        </div>
+      </div>
+      <div class="cropper-preview-panel">
+        <div class="preview-panel-label">Preview final</div>
+        <img id="crop-preview-img" src="" class="crop-preview-img">
+        <p class="crop-preview-desc">A imagem será convertida para WEBP e otimizada automaticamente antes do envio.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">✓</span>
+  <span id="toast-msg">Sucesso</span>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+<script>
+/* ═══════════ CONFIG ═══════════ */
+const API = 'http://localhost:3000/api/promocoes';
+const FALLBACK = 'https://images.unsplash.com/photo-1557200134-90327ee9fafa?q=80&w=1200&auto=format&fit=crop';
+
+/* ═══════════ STATE ═══════════ */
+let cropper = null;
+let imagemBlob = null;
+
+/* ═══════════ TOAST ═══════════ */
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  const icon = document.getElementById('toast-icon');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.toggle('error', isError);
+  icon.textContent = isError ? '!' : '✓';
+  t.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ═══════════ TABS ═══════════ */
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+  if (name === 'cadastro') {
+    document.querySelector('.tab-btn:first-child').classList.add('active');
+    document.getElementById('tab-cadastro').classList.add('active');
+  } else {
+    document.getElementById('tab-btn-gerenciar').classList.add('active');
+    document.getElementById('tab-gerenciar').classList.add('active');
+    listarPromocoes();
+  }
+}
+
+/* ═══════════ PREVIEW TEXT ═══════════ */
+document.getElementById('titulo').addEventListener('input', function() {
+  document.getElementById('count-titulo').textContent = this.value.length;
+  document.getElementById('preview-titulo').textContent = this.value || 'Título da promoção';
+});
+
+document.getElementById('descricao').addEventListener('input', function() {
+  document.getElementById('count-descricao').textContent = this.value.length;
+  document.getElementById('preview-descricao').textContent = this.value || 'A descrição da promoção aparecerá aqui automaticamente.';
+});
+
+/* ═══════════ UPLOAD ZONE ═══════════ */
+const uploadZone = document.getElementById('upload-zone');
+const inputImagem = document.getElementById('imagem');
+
+uploadZone.addEventListener('click', () => inputImagem.click());
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragging'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragging'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('dragging');
+  const file = e.dataTransfer.files[0];
+  if (file) abrirCropper(file);
+});
+inputImagem.addEventListener('change', e => {
+  if (e.target.files[0]) abrirCropper(e.target.files[0]);
+});
+
+/* ═══════════ CROPPER ═══════════ */
+function abrirCropper(file) {
+  if (!file.type.startsWith('image/')) { showToast('Selecione uma imagem válida.', true); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('cropper-image').src = e.target.result;
+    document.getElementById('crop-preview-img').src = e.target.result;
+    document.getElementById('cropper-modal').classList.add('active');
+    setTimeout(iniciarCropper, 100);
+  };
+  reader.readAsDataURL(file);
+}
+
+function iniciarCropper() {
+  if (cropper) { cropper.destroy(); }
+  cropper = new Cropper(document.getElementById('cropper-image'), {
+    aspectRatio: 16 / 9,
+    viewMode: 1,
+    dragMode: 'move',
+    autoCropArea: 1,
+    cropBoxMovable: false,
+    cropBoxResizable: false,
+    toggleDragModeOnDblclick: false,
+    guides: false,
+    center: false,
+    highlight: false,
+    background: false,
+    ready() { atualizarPreview(); },
+    crop() { atualizarPreview(); }
+  });
+}
+
+function atualizarPreview() {
+  if (!cropper) return;
+  const canvas = cropper.getCroppedCanvas({ width: 1200, height: 675, imageSmoothingQuality: 'high' });
+  document.getElementById('crop-preview-img').src = canvas.toDataURL('image/webp', 0.82);
+}
+
+document.getElementById('zoom-in').addEventListener('click', () => cropper && cropper.zoom(0.1));
+document.getElementById('zoom-out').addEventListener('click', () => cropper && cropper.zoom(-0.1));
+document.getElementById('zoom-slider').addEventListener('input', function() {
+  if (cropper) cropper.zoomTo(parseFloat(this.value) / 50);
+});
+document.getElementById('reset-cropper').addEventListener('click', () => {
+  if (cropper) { cropper.reset(); document.getElementById('zoom-slider').value = 0; }
+});
+
+function fecharCropper() {
+  document.getElementById('cropper-modal').classList.remove('active');
+  if (cropper) { cropper.destroy(); cropper = null; }
+}
+document.getElementById('close-cropper').addEventListener('click', fecharCropper);
+document.querySelector('.cropper-backdrop').addEventListener('click', fecharCropper);
+
+document.getElementById('apply-crop').addEventListener('click', () => {
+  if (!cropper) return;
+  const canvas = cropper.getCroppedCanvas({ width: 1200, height: 675, imageSmoothingQuality: 'high' });
+  canvas.toBlob(blob => {
+    imagemBlob = blob;
+    const url = URL.createObjectURL(blob);
+    document.getElementById('preview-img').src = url;
+    uploadZone.innerHTML = `
+      <div class="upload-success">
+        <div class="upload-success-icon">✓</div>
+        <div>
+          <strong>Imagem pronta</strong>
+          <p>WEBP otimizado · 16:9 · Pronta para envio</p>
+        </div>
+      </div>`;
+    fecharCropper();
+    showToast('Imagem ajustada com sucesso!');
+  }, 'image/webp', 0.82);
+});
+
+/* ═══════════ SUBMIT ═══════════ */
+document.getElementById('form-promocao').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!imagemBlob) { showToast('Selecione e ajuste uma imagem.', true); return; }
+
+  const btn = document.querySelector('.btn-submit');
+  btn.disabled = true;
+  btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2V6M12 18V22M6 12H2M22 12H18"/></svg> Publicando...`;
+
+  try {
+    const fd = new FormData();
+    fd.append('titulo', document.getElementById('titulo').value);
+    fd.append('descricao', document.getElementById('descricao').value);
+    fd.append('link_destino', document.getElementById('link_destino').value);
+    fd.append('categoria', document.getElementById('categoria').value);
+    fd.append('prioridade', document.getElementById('prioridade').value);
+    fd.append('ativa', document.getElementById('ativa').checked ? 'true' : 'false');
+    fd.append('destaque', document.getElementById('destaque').checked ? 'true' : 'false');
+    fd.append('imagem', imagemBlob, 'promocao.webp');
+
+    const res = await fetch(API, { method: 'POST', body: fd });
+    if (!res.ok) throw new Error();
+
+    showToast('Promoção publicada com sucesso!');
+
+    // Reset form
+    e.target.reset();
+    imagemBlob = null;
+    document.getElementById('preview-img').src = FALLBACK;
+    document.getElementById('preview-titulo').textContent = 'Título da promoção';
+    document.getElementById('preview-descricao').textContent = 'A descrição da promoção aparecerá aqui automaticamente.';
+    document.getElementById('count-titulo').textContent = '0';
+    document.getElementById('count-descricao').textContent = '0';
+    uploadZone.innerHTML = `
+      <input type="file" id="imagem" accept="image/*" hidden>
+      <div class="upload-zone-content">
+        <div class="upload-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15V19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V15"/><path d="M17 8L12 3L7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <h3>Envie sua imagem</h3>
+        <p>Clique ou arraste uma imagem</p>
+        <span class="upload-hint">PNG, JPG ou WEBP · Proporção 16:9 recomendada</span>
+      </div>`;
+    // Re-bind upload zone
+    document.getElementById('upload-zone').addEventListener('click', () => document.getElementById('imagem').click());
+    document.getElementById('imagem').addEventListener('change', ev => { if (ev.target.files[0]) abrirCropper(ev.target.files[0]); });
+
+  } catch (err) {
+    showToast('Erro ao publicar promoção.', true);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11L11 3M11 3H4M11 3V10"/></svg> Publicar promoção`;
+  }
+});
+
+/* ═══════════ LISTAR ═══════════ */
+async function listarPromocoes() {
+  const tbody = document.getElementById('tabela-corpo');
+  tbody.innerHTML = `<tr><td colspan="5" class="table-empty">Carregando promoções...</td></tr>`;
+
+  try {
+    const res = await fetch(API);
+    const promos = await res.json();
+
+    document.getElementById('count-badge').textContent = promos.filter(p => p.ativa).length;
+
+    if (promos.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5"><div class="table-empty"><h3>Nenhuma promoção cadastrada</h3><p>Crie a primeira usando a aba "Nova Promoção".</p></div></td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = promos.map(p => `
+      <tr>
+        <td>
+          <img src="${p.url_imagem || FALLBACK}" class="table-thumb" onerror="this.src='${FALLBACK}'">
+        </td>
+        <td>
+          <div class="table-title">${p.titulo}</div>
+          <div class="table-cat">${p.categoria || 'Sem categoria'}</div>
+        </td>
+        <td>
+          <span class="badge ${p.ativa ? 'badge-active' : 'badge-paused'}">
+            ${p.ativa ? '● Ativa' : '○ Pausada'}
+          </span>
+          ${p.destaque ? '<span class="badge badge-featured">★ Destaque</span>' : ''}
+        </td>
+        <td>
+          <span style="font-family:'Instrument Serif',serif;font-size:18px;letter-spacing:-0.5px;">${p.prioridade || 0}</span>
+        </td>
+        <td>
+          <button class="btn-delete" onclick="deletar('${p.id}', this)">
+            <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4H12M5 4V2H9V4M6 7V10M8 7V10M3 4L4 12H10L11 4"/></svg>
+            Excluir
+          </button>
+        </td>
+      </tr>
+    `).join('');
+
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="5" class="table-empty">Erro ao carregar promoções.</td></tr>`;
+  }
+}
+
+async function deletar(id, btn) {
+  if (!confirm('Tem certeza que deseja excluir esta promoção?')) return;
+  btn.disabled = true;
+  btn.textContent = 'Excluindo...';
+  try {
+    const res = await fetch(`${API}/${id}`, { method: 'DELETE' });
+    if (!res.ok) throw new Error();
+    showToast('Promoção excluída com sucesso!');
+    listarPromocoes();
+  } catch (err) {
+    showToast('Erro ao excluir promoção.', true);
+    btn.disabled = false;
+    btn.textContent = 'Excluir';
+  }
+}
+
+/* ═══════════ INIT ═══════════ */
+// Carregar count inicial
+(async () => {
+  try {
+    const res = await fetch(API);
+    const promos = await res.json();
+    document.getElementById('count-badge').textContent = promos.filter(p => p.ativa).length;
+  } catch (_) {}
+})();
+</script>
 </body>
 </html>
